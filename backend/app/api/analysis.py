@@ -1,6 +1,7 @@
 ﻿import os
 import tempfile
 import json
+import ast
 import re
 import urllib.request
 import urllib.error
@@ -498,11 +499,15 @@ TARGET JOB DESCRIPTION:
         def format_experience(value):
             if isinstance(value, str):
                 raw = value.strip()
+
                 if raw.startswith("[") or raw.startswith("{"):
                     try:
                         value = json.loads(raw)
                     except json.JSONDecodeError:
-                        return raw
+                        try:
+                            value = ast.literal_eval(raw)
+                        except (ValueError, SyntaxError):
+                            return raw
                 else:
                     return raw
 
@@ -528,24 +533,41 @@ TARGET JOB DESCRIPTION:
                 location = item.get("location") or ""
                 dates = item.get("dates") or item.get("duration") or ""
 
-                heading = " — ".join(str(x).strip() for x in [title, company] if x)
-                metadata = " | ".join(str(x).strip() for x in [location, dates] if x)
+                heading = " — ".join(
+                    str(x).strip() for x in [title, company] if x
+                )
+                metadata = " | ".join(
+                    str(x).strip() for x in [location, dates] if x
+                )
 
-                responsibilities = item.get("responsibilities") or item.get("description") or ""
+                responsibilities = (
+                    item.get("responsibilities")
+                    or item.get("description")
+                    or ""
+                )
+
                 if isinstance(responsibilities, list):
-                    responsibilities = "\n".join(str(x) for x in responsibilities)
+                    responsibilities = "\n".join(
+                        str(x) for x in responsibilities
+                    )
 
                 block = heading
+
                 if metadata:
                     block += ("\n" if block else "") + metadata
+
                 if responsibilities:
-                    block += ("\n" if block else "") + str(responsibilities).strip()
+                    block += ("\n" if block else "") + str(
+                        responsibilities
+                    ).strip()
 
                 if block.strip():
                     entries.append(block.strip())
 
-            return "\n\n".join(entries)
-
+            return "\n\n".join(
+                f"{index}. {entry}"
+                for index, entry in enumerate(entries, start=1)
+            )
         cleaned_draft = {
             field: str(draft.get(field, "") or "")
             for field in allowed_fields
@@ -614,6 +636,7 @@ TARGET JOB DESCRIPTION:
             status_code=500,
             detail="Unable to generate the resume draft."
         )
+
 
 
 
