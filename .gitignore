@@ -1,0 +1,26 @@
+﻿# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+
+# Personal files
+*.pdf
+*.docx
+*.doc
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
